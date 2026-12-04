@@ -63,7 +63,7 @@ public sealed class EmployeeFactory : IEmployeeFactory
 {
     private readonly Dictionary<string, Func<EmployeeCreationData, Employee>> _registry =
         new(StringComparer.OrdinalIgnoreCase);
-
+    
     public EmployeeFactory()
     {
         Register(EmployeeTypes.Hourly, data => new HourlyEmployee(
