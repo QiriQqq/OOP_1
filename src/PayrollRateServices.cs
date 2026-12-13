@@ -158,7 +158,7 @@ public sealed class PayrollService
         if (employee == null)
             throw new ArgumentNullException(nameof(employee));
 
-        var calculator = new PayrollCalculator(_rates.GetSettings());
+        var calculator = new PayrollCalculator(_rates.GetSettings());        
         return calculator.Calculate(Convert.ToDecimal(employee.CalculatePayment()));
     }
 }
