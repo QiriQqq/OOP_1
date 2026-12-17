@@ -3,8 +3,6 @@ using Xunit;
 
 public class PayrollSettingsTests
 {
-    // тест, который стал возможен, ибо терь можно просто передать другие 
-    // ("фейковые") значения, а не редактировать глобальный статик объект
     [Fact]
     public void Calculator_uses_injected_fake_settings()
     {

@@ -5,9 +5,9 @@ public class PieceworkEmployee : Employee
 
     public PieceworkEmployee(string fullName, Position position, Grade grade, WorkFormat workFormat,
         int hoursPerWeek, DateTime hireDate, string employmentType, double hourlyRate,
-        double ratePerUnit, int unitsProduced, IBonusPolicy bonusPolicy)
+        double ratePerUnit, int unitsProduced, IBonusPolicy bonusPolicy, EmployeeState? state = null)
         : base(fullName, position, grade, workFormat, hoursPerWeek, hireDate, employmentType,
-               hourlyRate, bonusPolicy, () => CheckPieceParams(ratePerUnit, unitsProduced))
+               hourlyRate, bonusPolicy, state, () => CheckPieceParams(ratePerUnit, unitsProduced))
     {
         _ratePerUnit = ratePerUnit;
         _unitsProduced = unitsProduced;

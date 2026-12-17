@@ -21,6 +21,7 @@ public sealed class EmployeeCreationData
     public double? RatePerUnit { get; }
     public int? UnitsProduced { get; }
     public IReadOnlyList<double> ActAmounts { get; }
+    public EmployeeState? State { get; }
 
     public EmployeeCreationData(
         string fullName,
@@ -35,7 +36,8 @@ public sealed class EmployeeCreationData
         double? salary = null,
         double? ratePerUnit = null,
         int? unitsProduced = null,
-        IEnumerable<double>? actAmounts = null)
+        IEnumerable<double>? actAmounts = null,
+        EmployeeState? state = null)
     {
         FullName = fullName;
         Position = position;
@@ -49,8 +51,8 @@ public sealed class EmployeeCreationData
         Salary = salary;
         RatePerUnit = ratePerUnit;
         UnitsProduced = unitsProduced;
-        // суммы актов выполненных работ с проверкой на null
         ActAmounts = Array.AsReadOnly((actAmounts ?? Array.Empty<double>()).ToArray());
+        State = state;
     }
 }
 
@@ -69,12 +71,12 @@ public sealed class EmployeeFactory : IEmployeeFactory
         Register(EmployeeTypes.Hourly, data => new HourlyEmployee(
             data.FullName, data.Position, data.Grade, data.WorkFormat,
             data.HoursPerWeek, data.HireDate, data.EmploymentType,
-            data.HourlyRate, data.BonusPolicy));
+            data.HourlyRate, data.BonusPolicy, data.State));
 
         Register(EmployeeTypes.Salaried, data => new SalariedEmployee(
             data.FullName, data.Position, data.Grade, data.WorkFormat,
             data.HoursPerWeek, data.HireDate, data.EmploymentType,
-            data.HourlyRate, Require(data.Salary, "salary"), data.BonusPolicy));
+            data.HourlyRate, Require(data.Salary, "salary"), data.BonusPolicy, data.State));
 
         Register(EmployeeTypes.Contractor, CreateContractor);
 
@@ -84,7 +86,7 @@ public sealed class EmployeeFactory : IEmployeeFactory
             data.HourlyRate,
             data.RatePerUnit ?? throw new ArgumentException("Для сдельного сотрудника необходимо указать ratePerUnit"),
             data.UnitsProduced ?? throw new ArgumentException("Для сдельного сотрудника необходимо указать unitsProduced"),
-            data.BonusPolicy));
+            data.BonusPolicy, data.State));
     }
 
     public void Register(string employmentType, Func<EmployeeCreationData, Employee> creator)
@@ -124,7 +126,7 @@ public sealed class EmployeeFactory : IEmployeeFactory
         var contractor = new Contractor(
             data.FullName, data.Position, data.Grade, data.WorkFormat,
             data.HoursPerWeek, data.HireDate, data.EmploymentType,
-            data.HourlyRate, data.BonusPolicy);
+            data.HourlyRate, data.BonusPolicy, data.State);
 
         foreach (double actAmount in data.ActAmounts)
             contractor.AddAct(actAmount);

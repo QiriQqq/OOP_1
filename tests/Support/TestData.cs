@@ -6,16 +6,17 @@ public static class TestData
     public static DateTime HireDate => new DateTime(2020, 1, 1);
     public static IBonusPolicy NoBonus => new NoBonus();
 
-    public static SalariedEmployee Salaried(double salary = 60000, IBonusPolicy? bonus = null, DateTime? hireDate = null)
+    public static SalariedEmployee Salaried(double salary = 60000, IBonusPolicy? bonus = null, DateTime? hireDate = null,
+        EmployeeState? state = null)
     {
         return new SalariedEmployee("Иванов Иван Иванович", Position, Grade, WorkFormat,
-            40, hireDate ?? HireDate, "Полная", 500, salary, bonus ?? NoBonus);
+            40, hireDate ?? HireDate, "Полная", 500, salary, bonus ?? NoBonus, state);
     }
 
-    public static HourlyEmployee Hourly(int hours = 40, IBonusPolicy? bonus = null)
+    public static HourlyEmployee Hourly(int hours = 40, IBonusPolicy? bonus = null, EmployeeState? state = null)
     {
         return new HourlyEmployee("Петров Пётр Петрович", Position, Grade, WorkFormat,
-            hours, HireDate, "Полная", 500, bonus ?? NoBonus);
+            hours, HireDate, "Полная", 500, bonus ?? NoBonus, state);
     }
 
     public static EmployeeCreationData CreationData(

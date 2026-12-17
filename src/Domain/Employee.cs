@@ -11,6 +11,7 @@ public abstract class Employee
     private WorkFormat _workFormat;
     private Contract _contract;
     private IBonusPolicy _bonusPolicy;
+    private EmployeeState _state;
 
     public static int GetEmployeesCreated() => _employeesCreated;
 
@@ -18,7 +19,7 @@ public abstract class Employee
         string fullName, Position position, Grade grade,
         WorkFormat workFormat, int hoursPerWeek, DateTime hireDate,
         string employmentType, double hourlyRate, IBonusPolicy bonusPolicy,
-        Action? extraValidation = null)
+        EmployeeState? state = null, Action? extraValidation = null)
     {
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
@@ -37,6 +38,7 @@ public abstract class Employee
         _workFormat = workFormat;
         _contract = newContract;
         _bonusPolicy = bonusPolicy;
+        _state = state ?? new StaffState();
         _employeesCreated++;
     }
 
@@ -48,11 +50,32 @@ public abstract class Employee
     public WorkFormat WorkFormat => _workFormat;
     public double HourlyRate => _contract.HourlyRate;
     public DateTime HireDate => _contract.HireDate;
+    public EmployeeState State => _state;
+    public double BasePayment => CalculateBasePayment();
 
-    public double CalculatePayment()
+    public double CalculatePayment(IBonusPolicy? departmentPolicy = null)
     {
         double basePayment = CalculateBasePayment();
-        return basePayment + _bonusPolicy.CalculateBonus(basePayment);
+        return basePayment + _state.CalculateBonus(departmentPolicy ?? _bonusPolicy, basePayment);
+    }
+
+    public void Hire() => _state = _state.Hire();
+    public void CompleteProbation() => _state = _state.CompleteProbation();
+    public void GoOnLeave() => _state = _state.GoOnLeave();
+    public void ReturnFromLeave() => _state = _state.ReturnFromLeave();
+    public void Dismiss() => _state = _state.Dismiss();
+
+    internal void RestoreState(EmployeeState state)
+    {
+        CheckNotNull(state, nameof(state));
+        _state = state;
+    }
+
+    internal void EnsureEmployed()
+    {
+        if (!_state.IsEmployed)
+            throw new InvalidOperationException(
+                $"Кадровая операция недоступна для сотрудника в статусе «{_state.Name}»");
     }
 
     protected abstract double CalculateBasePayment();

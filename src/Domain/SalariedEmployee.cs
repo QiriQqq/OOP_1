@@ -6,9 +6,9 @@ public class SalariedEmployee : Employee
     public SalariedEmployee(
         string fullName, Position position, Grade grade, WorkFormat workFormat,
         int hoursPerWeek, DateTime hireDate, string employmentType, double hourlyRate,
-        double salary, IBonusPolicy bonusPolicy)
+        double salary, IBonusPolicy bonusPolicy, EmployeeState? state = null)
         : base(fullName, position, grade, workFormat, hoursPerWeek, hireDate,
-               employmentType, hourlyRate, bonusPolicy, () => CheckSalary(salary))
+               employmentType, hourlyRate, bonusPolicy, state, () => CheckSalary(salary))
     {
         _salary = salary;
     }
@@ -36,6 +36,12 @@ public class SalariedEmployee : Employee
     public void RaiseSalary(double percent)
     {
         RaiseSalary(percent, double.MaxValue);
+    }
+
+    internal void RestoreSalary(double salary)
+    {
+        CheckSalary(salary);
+        _salary = salary;
     }
 
     protected override double CalculateBasePayment() => _salary;

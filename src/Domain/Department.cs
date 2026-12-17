@@ -1,0 +1,126 @@
+using System.Collections;
+
+public class Department : IEnumerable<Employee>
+{
+    private Employee[] _employees;
+    private int _count;
+    private IBonusPolicy? _bonusPolicy;
+
+    public Department(int capacity, IBonusPolicy? bonusPolicy = null)
+    {
+        _employees = new Employee[capacity];
+        _count = 0;
+        _bonusPolicy = bonusPolicy;
+    }
+
+    public IBonusPolicy? BonusPolicy => _bonusPolicy;
+    public int Count => _count;
+    public bool HasFreeSeat => _count < _employees.Length;
+
+    public void SetBonusPolicy(IBonusPolicy bonusPolicy)
+    {
+        _bonusPolicy = bonusPolicy ?? throw new ArgumentNullException(nameof(bonusPolicy));
+    }
+
+    public double PaymentFor(Employee employee)
+    {
+        if (employee == null)
+            throw new ArgumentNullException(nameof(employee));
+        return employee.CalculatePayment(_bonusPolicy);
+    }
+
+    public int IndexOf(Employee employee) => Array.IndexOf(_employees, employee, 0, _count);
+
+    public bool Contains(Employee employee) => IndexOf(employee) >= 0;
+
+    public void Hire(Employee employee)
+    {
+        if (employee == null)
+            throw new ArgumentNullException(nameof(employee), "Сотрудник не может быть null");
+        if (_count == _employees.Length)
+            throw new ArgumentException("В отделе нет свободных мест");
+        _employees[_count++] = employee;
+    }
+
+    public bool Fire(int id)
+    {
+        for (int i = 0; i < _count; i++)
+        {
+            if (_employees[i].Id == id)
+            {
+                for (int j = i; j < _count - 1; j++)
+                    _employees[j] = _employees[j + 1];
+                _count--;
+                _employees[_count] = null!;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Employee[] Disband()
+    {
+        Employee[] released = GetEmployeesSnapshot();
+        Array.Clear(_employees, 0, _count);
+        _count = 0;
+        return released;
+    }
+
+    public double TotalPayroll()
+    {
+        double sum = 0;
+        for (int i = 0; i < _count; i++)
+            sum += PaymentFor(_employees[i]);
+        return sum;
+    }
+
+    public double AveragePayment()
+    {
+        if (_count == 0) return 0;
+        return TotalPayroll() / _count;
+    }
+
+    public Employee? MostLoaded()
+    {
+        if (_count == 0) return null;
+        Employee result = _employees[0];
+        for (int i = 1; i < _count; i++)
+            if (_employees[i].HoursPerWeek > result.HoursPerWeek)
+                result = _employees[i];
+        return result;
+    }
+
+    public Employee[] GetEmployeesSnapshot()
+    {
+        Employee[] copy = new Employee[_count];
+        Array.Copy(_employees, copy, _count);
+        return copy;
+    }
+
+    public IEnumerator<Employee> GetEnumerator()
+    {
+        for (int i = 0; i < _count; i++)
+            yield return _employees[i];
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    internal void EnsureCanAccept(Employee employee)
+    {
+        if (employee == null)
+            throw new ArgumentNullException(nameof(employee));
+        if (Contains(employee))
+            throw new InvalidOperationException("Сотрудник уже числится в отделе");
+        if (!HasFreeSeat)
+            throw new InvalidOperationException("В отделе нет свободных мест");
+    }
+
+    internal void Insert(int index, Employee employee)
+    {
+        EnsureCanAccept(employee);
+        int position = Math.Clamp(index, 0, _count);
+        Array.Copy(_employees, position, _employees, position + 1, _count - position);
+        _employees[position] = employee;
+        _count++;
+    }
+}

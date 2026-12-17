@@ -5,9 +5,10 @@ public class Contractor : Employee
     public Contractor(
         string fullName, Position position, Grade grade,
         WorkFormat workFormat, int hoursPerWeek, DateTime hireDate,
-        string employmentType, double hourlyRate, IBonusPolicy bonusPolicy)
+        string employmentType, double hourlyRate, IBonusPolicy bonusPolicy,
+        EmployeeState? state = null)
         : base(fullName, position, grade, workFormat, hoursPerWeek,
-            hireDate, employmentType, hourlyRate, bonusPolicy)
+            hireDate, employmentType, hourlyRate, bonusPolicy, state)
     {
     }
 

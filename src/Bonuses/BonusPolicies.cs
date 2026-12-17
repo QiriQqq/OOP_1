@@ -37,3 +37,23 @@ public class FixedPlanBonus : IBonusPolicy
 
     public double CalculateBonus(double basePayment) => _planCompleted ? _amount : 0;
 }
+
+public class LaborParticipationBonus : IBonusPolicy
+{
+    public const double MaxCoefficient = 2.0;
+
+    private readonly double _baseAmount;
+    private readonly double _coefficient;
+
+    public LaborParticipationBonus(double baseAmount, double coefficient)
+    {
+        if (baseAmount < 0)
+            throw new ArgumentException("Базовая сумма премии не может быть отрицательной");
+        if (coefficient < 0 || coefficient > MaxCoefficient)
+            throw new ArgumentException($"Коэффициент трудового участия должен быть от 0 до {MaxCoefficient}");
+        _baseAmount = baseAmount;
+        _coefficient = coefficient;
+    }
+
+    public double CalculateBonus(double basePayment) => _baseAmount * _coefficient;
+}
