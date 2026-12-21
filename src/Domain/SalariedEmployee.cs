@@ -43,7 +43,9 @@ public class SalariedEmployee : Employee
     internal void RestoreSalary(double salary)
     {
         CheckSalary(salary);
+        double previous = _salary;
         _salary = salary;
+        PublishChange("Восстановление оклада", previous, _salary);
     }
 
     protected override double CalculateBasePayment() => _salary;

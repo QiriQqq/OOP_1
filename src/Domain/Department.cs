@@ -58,12 +58,13 @@ public class Department : IEnumerable<Employee>
         {
             if (_employees[i].Id == id)
             {
-                _employees[i].DomainChanged -= OnEmployeeChanged;
-                Publish(new EmployeeChangedEventArgs(_employees[i].Id, _employees[i].FullName, "Увольнение сотрудника", 1, 0, DateTime.UtcNow));
+                Employee removed = _employees[i];
+                removed.DomainChanged -= OnEmployeeChanged;
                 for (int j = i; j < _count - 1; j++)
                     _employees[j] = _employees[j + 1];
                 _count--;
                 _employees[_count] = null!;
+                Publish(new EmployeeChangedEventArgs(removed.Id, removed.FullName, "Увольнение сотрудника", 1, 0, DateTime.UtcNow));
                 return true;
             }
         }
@@ -73,9 +74,12 @@ public class Department : IEnumerable<Employee>
     public Employee[] Disband()
     {
         Employee[] released = GetEmployeesSnapshot();
-        foreach (var employee in released) { employee.DomainChanged -= OnEmployeeChanged; Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Роспуск отдела", 1, 0, DateTime.UtcNow)); }
+        foreach (var employee in released)
+            employee.DomainChanged -= OnEmployeeChanged;
         Array.Clear(_employees, 0, _count);
         _count = 0;
+        foreach (var employee in released)
+            Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Роспуск отдела", 1, 0, DateTime.UtcNow));
         return released;
     }
 
@@ -135,5 +139,7 @@ public class Department : IEnumerable<Employee>
         Array.Copy(_employees, position, _employees, position + 1, _count - position);
         _employees[position] = employee;
         _count++;
+        employee.DomainChanged += OnEmployeeChanged;
+        Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Восстановление сотрудника", 0, 1, DateTime.UtcNow));
     }
 }
