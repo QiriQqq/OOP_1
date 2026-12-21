@@ -27,10 +27,12 @@ public class SalariedEmployee : Employee
             throw new ArgumentException("Процент повышения должен быть положительным");
         if (maxAmount < 0)
             throw new ArgumentException("Максимальная сумма повышения не может быть отрицательной");
+        double previous = _salary;
         double increase = _salary * percent / 100.0;
         if (increase > maxAmount)
             increase = maxAmount;
         _salary += increase;
+        PublishChange("Изменение оклада", previous, _salary);
     }
 
     public void RaiseSalary(double percent)
@@ -41,7 +43,9 @@ public class SalariedEmployee : Employee
     internal void RestoreSalary(double salary)
     {
         CheckSalary(salary);
+        double previous = _salary;
         _salary = salary;
+        PublishChange("Восстановление оклада", previous, _salary);
     }
 
     protected override double CalculateBasePayment() => _salary;

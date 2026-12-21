@@ -52,6 +52,14 @@ public abstract class Employee
     public DateTime HireDate => _contract.HireDate;
     public EmployeeState State => _state;
     public double BasePayment => CalculateBasePayment();
+    public event EventHandler<EmployeeChangedEventArgs>? DomainChanged;
+    protected void PublishChange(string type, double oldValue, double newValue)
+    {
+        var args = new EmployeeChangedEventArgs(Id, FullName, type, oldValue, newValue, DateTime.UtcNow);
+        var handlers = DomainChanged?.GetInvocationList();
+        if (handlers == null) return;
+        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, args); } catch { } }
+    }
 
     public double CalculatePayment(IBonusPolicy? departmentPolicy = null)
     {
@@ -59,11 +67,12 @@ public abstract class Employee
         return basePayment + _state.CalculateBonus(departmentPolicy ?? _bonusPolicy, basePayment);
     }
 
-    public void Hire() => _state = _state.Hire();
-    public void CompleteProbation() => _state = _state.CompleteProbation();
-    public void GoOnLeave() => _state = _state.GoOnLeave();
-    public void ReturnFromLeave() => _state = _state.ReturnFromLeave();
-    public void Dismiss() => _state = _state.Dismiss();
+    public void Hire() => ChangeState(_state.Hire());
+    public void CompleteProbation() => ChangeState(_state.CompleteProbation());
+    public void GoOnLeave() => ChangeState(_state.GoOnLeave());
+    public void ReturnFromLeave() => ChangeState(_state.ReturnFromLeave());
+    public void Dismiss() => ChangeState(_state.Dismiss());
+    private void ChangeState(EmployeeState state) { _state = state; PublishChange("Изменение статуса", 0, 0); }
 
     internal void RestoreState(EmployeeState state)
     {
@@ -91,23 +100,29 @@ public abstract class Employee
     {
         CheckNotNull(newGrade, nameof(newGrade));
         _grade = newGrade;
+        PublishChange("Изменение грейда", 0, 0);
     }
 
     public void ChangeWorkFormat(WorkFormat newFormat)
     {
         CheckNotNull(newFormat, nameof(newFormat));
         _workFormat = newFormat;
+        PublishChange("Изменение формата работы", 0, 0);
     }
 
     public void ChangeHoursPerWeek(int newHours)
     {
         CheckHours(newHours);
+        double previous = _hoursPerWeek;
         _hoursPerWeek = newHours;
+        PublishChange("Изменение графика", previous, newHours);
     }
 
     public void RenewContract(double newHourlyRate)
     {
+        double previous = _contract.HourlyRate;
         _contract = _contract.WithNewRate(newHourlyRate);
+        PublishChange("Изменение часовой ставки", previous, newHourlyRate);
     }
 
     public sealed override string ToString()
