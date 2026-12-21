@@ -1,4 +1,17 @@
-public sealed record EmployeeChangedEventArgs(int EmployeeId, string EmployeeName, string ChangeType, double PreviousValue, double NewValue, DateTime ChangedAt);
+public sealed class EmployeeChangedEventArgs : EventArgs
+{
+    public int EmployeeId { get; }
+    public string EmployeeName { get; }
+    public string ChangeType { get; }
+    public double PreviousValue { get; }
+    public double NewValue { get; }
+    public DateTime ChangedAt { get; }
+    public EmployeeChangedEventArgs(int employeeId, string employeeName, string changeType, double previousValue, double newValue, DateTime changedAt)
+    {
+        EmployeeId = employeeId; EmployeeName = employeeName; ChangeType = changeType;
+        PreviousValue = previousValue; NewValue = newValue; ChangedAt = changedAt;
+    }
+}
 public sealed record PayrollRecalculatedEvent(double TotalPayroll, DateTime RecalculatedAt);
 
 public interface IEventBus

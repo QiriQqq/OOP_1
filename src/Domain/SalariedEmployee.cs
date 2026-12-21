@@ -10,9 +10,7 @@ public class SalariedEmployee : Employee
         : base(fullName, position, grade, workFormat, hoursPerWeek, hireDate,
                employmentType, hourlyRate, bonusPolicy, state, () => CheckSalary(salary))
     {
-        double previous = _salary;
         _salary = salary;
-        PublishChange("Восстановление оклада", previous, _salary);
     }
 
     public double Salary => _salary;
