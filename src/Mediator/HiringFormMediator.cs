@@ -51,8 +51,9 @@ public sealed class HiringFormMediator
     }
     internal void OnChanged()
     {
-        bool positionValid = !string.IsNullOrWhiteSpace(PositionField.Value) && _ranges.TryGetValue(PositionField.Value, out var range);
-        bool salaryValid = positionValid && range!.Contains(SalaryField.Value);
+        bool salaryValid = !string.IsNullOrWhiteSpace(PositionField.Value)
+            && _ranges.TryGetValue(PositionField.Value, out var range)
+            && range.Contains(SalaryField.Value);
         SubmitButton.IsEnabled = salaryValid && ScheduleField.HoursPerWeek is >= 1 and <= 60 && _department.HasFreeSeat;
     }
     internal bool Submit()
