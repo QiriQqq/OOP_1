@@ -16,6 +16,14 @@ public class Department : IEnumerable<Employee>
     public IBonusPolicy? BonusPolicy => _bonusPolicy;
     public int Count => _count;
     public bool HasFreeSeat => _count < _employees.Length;
+    public event EventHandler<EmployeeChangedEventArgs>? EmployeeChanged;
+    private void OnEmployeeChanged(object? sender, EmployeeChangedEventArgs e) => Publish(e);
+    private void Publish(EmployeeChangedEventArgs e)
+    {
+        var handlers = EmployeeChanged?.GetInvocationList();
+        if (handlers == null) return;
+        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, e); } catch { } }
+    }
 
     public void SetBonusPolicy(IBonusPolicy bonusPolicy)
     {
@@ -40,6 +48,8 @@ public class Department : IEnumerable<Employee>
         if (_count == _employees.Length)
             throw new ArgumentException("В отделе нет свободных мест");
         _employees[_count++] = employee;
+        employee.DomainChanged += OnEmployeeChanged;
+        Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Приём сотрудника", 0, 1, DateTime.UtcNow));
     }
 
     public bool Fire(int id)
@@ -48,6 +58,8 @@ public class Department : IEnumerable<Employee>
         {
             if (_employees[i].Id == id)
             {
+                _employees[i].DomainChanged -= OnEmployeeChanged;
+                Publish(new EmployeeChangedEventArgs(_employees[i].Id, _employees[i].FullName, "Увольнение сотрудника", 1, 0, DateTime.UtcNow));
                 for (int j = i; j < _count - 1; j++)
                     _employees[j] = _employees[j + 1];
                 _count--;
@@ -61,6 +73,7 @@ public class Department : IEnumerable<Employee>
     public Employee[] Disband()
     {
         Employee[] released = GetEmployeesSnapshot();
+        foreach (var employee in released) { employee.DomainChanged -= OnEmployeeChanged; Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Роспуск отдела", 1, 0, DateTime.UtcNow)); }
         Array.Clear(_employees, 0, _count);
         _count = 0;
         return released;
