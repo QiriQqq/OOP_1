@@ -30,7 +30,7 @@ static class InteractionDemo
         department.Hire(petrova);
         ivanov.RaiseSalary(10);
 
-        Console.WriteLine("Журнал приказов (первый подписчик бросает исключение, остальные работают):");
+        Console.WriteLine("Журнал приказов (один подписчик бросает исключение, остальные работают):");
         foreach (var entry in journal.Entries)
             Console.WriteLine($"  {entry.ChangeType}: {entry.EmployeeName}, {entry.PreviousValue:0.##} -> {entry.NewValue:0.##}");
         Console.WriteLine($"Пересчитанный фонд: {recalculation.LastPayroll:0.00}");
@@ -95,6 +95,9 @@ static class InteractionDemo
         ivanov.RaiseSalary(5);
         Console.WriteLine($"После Dispose отчёт не обновляется: {report.RefreshCount == refreshCount}");
 
+        // Кто подписался, тот и отписывается.
+        department.EmployeeChanged -= journal.Handle;
+        department.EmployeeChanged -= recalculation.Handle;
         accounting.Dispose();
         int received = accounting.Notifications.Count;
         ivanov.RaiseSalary(5);

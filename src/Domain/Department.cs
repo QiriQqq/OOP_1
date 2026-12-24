@@ -1,6 +1,6 @@
 using System.Collections;
 
-public class Department : IEnumerable<Employee>
+public partial class Department : IEnumerable<Employee>
 {
     private Employee[] _employees;
     private int _count;
@@ -22,12 +22,17 @@ public class Department : IEnumerable<Employee>
     {
         var handlers = EmployeeChanged?.GetInvocationList();
         if (handlers == null) return;
-        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, e); } catch { } }
+        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, e); } catch (Exception ex) { System.Diagnostics.Trace.TraceError($"Ошибка подписчика: {ex}"); } }
     }
 
     public void SetBonusPolicy(IBonusPolicy bonusPolicy)
     {
-        _bonusPolicy = bonusPolicy ?? throw new ArgumentNullException(nameof(bonusPolicy));
+        ArgumentNullException.ThrowIfNull(bonusPolicy);
+        var previous = GetEmployeesSnapshot().Select(e => (Employee: e, Payment: PaymentFor(e))).ToArray();
+        _bonusPolicy = bonusPolicy;
+        foreach (var (employee, payment) in previous)
+            Publish(new EmployeeChangedEventArgs(employee.Id, employee.FullName, "Изменение схемы премирования",
+                payment, PaymentFor(employee), DateTime.UtcNow));
     }
 
     public double PaymentFor(Employee employee)

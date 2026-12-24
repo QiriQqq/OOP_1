@@ -25,7 +25,9 @@ public class PieceworkEmployee : Employee
     {
         if (units <= 0)
             throw new ArgumentException("Количество единиц должно быть больше 0");
+        int previous = _unitsProduced;
         _unitsProduced += units;
+        PublishChange("Изменение выработки", previous, _unitsProduced);
     }
 
     protected override double CalculateBasePayment() => _ratePerUnit * _unitsProduced;

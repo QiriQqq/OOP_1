@@ -1,4 +1,4 @@
-public sealed record ApprovalRequest(Department Department, Employee Employee, double ProposedSalary, double PayrollLimit, double DirectorSalaryLimit);
+public sealed record ApprovalRequest(Department Department, SalariedEmployee Employee, double ProposedSalary, double PayrollLimit, double DirectorSalaryLimit);
 public sealed record ApprovalResult(bool Approved, string Stage, string Reason);
 public interface IApprovalHandler
 {
@@ -34,8 +34,10 @@ public sealed class AccountingApproval : ApprovalHandler
     protected override string Stage => "Бухгалтерия";
     protected override string? Check(ApprovalRequest r)
     {
-        double current = r.Department.PaymentFor(r.Employee);
-        return r.Department.TotalPayroll() - current + r.ProposedSalary <= r.PayrollLimit ? null : "Превышен лимит фонда оплаты труда";
+        // Текущая выплата вычитается, только если она уже входит в фонд этого отдела.
+        double current = r.Department.Contains(r.Employee) ? r.Department.PaymentFor(r.Employee) : 0;
+        double proposed = r.Employee.PaymentForSalary(r.ProposedSalary, r.Department.BonusPolicy);
+        return r.Department.TotalPayroll() - current + proposed <= r.PayrollLimit ? null : "Превышен лимит фонда оплаты труда";
     }
 }
 public sealed class DirectorApproval : ApprovalHandler

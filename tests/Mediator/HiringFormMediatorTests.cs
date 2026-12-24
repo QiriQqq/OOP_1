@@ -15,6 +15,10 @@ public class HiringFormMediatorTests
     {
         var f=Form(new Department(1)); f.PositionField.Change("Инженер"); f.SalaryField.Change(50000); f.ScheduleField.Change(70); Assert.False(f.SubmitButton.IsEnabled);
     }
+    [Fact] public void No_free_seat_disables_button()
+    {
+        var f=Form(new Department(0)); f.PositionField.Change("Инженер"); f.SalaryField.Change(50000); Assert.False(f.SubmitButton.IsEnabled);
+    }
     [Fact] public void Submit_hires_employee()
     {
         var d=new Department(1); var f=Form(d); f.PositionField.Change("Инженер"); f.SalaryField.Change(50000); Assert.True(f.SubmitButton.Click()); Assert.Single(d); Assert.IsType<ProbationState>(d.Single().State);

@@ -11,6 +11,19 @@ public class DepartmentSnapshotTests
         var d=new Department(2); var e1=E("Иванов Иван Иванович",50000); var e2=E("Петров Пётр Петрович",60000); d.Hire(e1); d.Hire(e2);
         var m=new PayrollRevisionManager(d,new PayrollRevisionHistory()); Assert.False(m.ApplyRaise(20,120000)); Assert.Equal(50000,e1.Salary); Assert.Equal(60000,e2.Salary);
     }
+    [Fact] public void Series_of_changes_is_rolled_back_to_initial_values()
+    {
+        var d=new Department(2); var e1=E("Иванов Иван Иванович",50000); var e2=E("Петров Пётр Петрович",60000); d.Hire(e1); d.Hire(e2);
+        var initial=(e1.Salary,e2.Salary,d.TotalPayroll()); var snapshot=d.CreateSnapshot();
+        e1.RaiseSalary(10); e2.RaiseSalary(20); e1.RaiseSalary(5);
+        d.RestoreSnapshot(snapshot);
+        Assert.Equal(initial,(e1.Salary,e2.Salary,d.TotalPayroll()));
+    }
+    [Fact] public void Snapshot_of_another_department_is_rejected_and_kept()
+    {
+        var first=new Department(1); var second=new Department(1); var h=new PayrollRevisionHistory(); h.Save(first);
+        Assert.Throws<ArgumentException>(()=>h.Rollback(second)); Assert.Equal(1,h.Count);
+    }
     [Fact] public void Successful_revision_can_be_rolled_back()
     {
         var d=new Department(1); var e=E("Иванов Иван Иванович",50000); d.Hire(e); var h=new PayrollRevisionHistory(); var m=new PayrollRevisionManager(d,h);

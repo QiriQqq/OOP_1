@@ -58,14 +58,16 @@ public abstract class Employee
         var args = new EmployeeChangedEventArgs(Id, FullName, type, oldValue, newValue, DateTime.UtcNow);
         var handlers = DomainChanged?.GetInvocationList();
         if (handlers == null) return;
-        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, args); } catch { } }
+        foreach (EventHandler<EmployeeChangedEventArgs> handler in handlers) { try { handler(this, args); } catch (Exception ex) { System.Diagnostics.Trace.TraceError($"Ошибка подписчика: {ex}"); } }
     }
 
     public double CalculatePayment(IBonusPolicy? departmentPolicy = null)
     {
-        double basePayment = CalculateBasePayment();
-        return basePayment + _state.CalculateBonus(departmentPolicy ?? _bonusPolicy, basePayment);
+        return PaymentFromBase(CalculateBasePayment(), departmentPolicy);
     }
+
+    protected double PaymentFromBase(double basePayment, IBonusPolicy? departmentPolicy) =>
+        basePayment + _state.CalculateBonus(departmentPolicy ?? _bonusPolicy, basePayment);
 
     public void Hire() => ChangeState(_state.Hire());
     public void CompleteProbation() => ChangeState(_state.CompleteProbation());
@@ -77,7 +79,7 @@ public abstract class Employee
     internal void RestoreState(EmployeeState state)
     {
         CheckNotNull(state, nameof(state));
-        _state = state;
+        ChangeState(state);
     }
 
     internal void EnsureEmployed()
@@ -93,7 +95,9 @@ public abstract class Employee
     public void SetBonusPolicy(IBonusPolicy newPolicy)
     {
         CheckNotNull(newPolicy, nameof(newPolicy));
+        double previous = CalculatePayment();
         _bonusPolicy = newPolicy;
+        PublishChange("Изменение схемы премирования", previous, CalculatePayment());
     }
 
     public void ChangeGrade(Grade newGrade)

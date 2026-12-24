@@ -25,7 +25,10 @@ public sealed class EventBus : IEventBus
     {
         if (!_handlers.TryGetValue(typeof(T), out var list)) return;
         foreach (var handler in list.ToArray())
-            try { ((Action<T>)handler)(value); } catch { }
+        {
+            try { ((Action<T>)handler)(value); }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceError($"Ошибка подписчика: {ex}"); }
+        }
     }
 }
 

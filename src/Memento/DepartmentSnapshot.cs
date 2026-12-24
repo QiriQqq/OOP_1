@@ -1,25 +1,41 @@
-internal sealed record EmployeeSalaryState(int EmployeeId, double Salary);
-public sealed class DepartmentSnapshot
+// Хранитель: снаружи это пустой тип, прочитать или изменить содержимое нечем.
+public abstract class DepartmentSnapshot
 {
-    internal EmployeeSalaryState[] Employees { get; }
-    internal DepartmentSnapshot(EmployeeSalaryState[] employees) => Employees = employees.ToArray();
+    private protected DepartmentSnapshot() { }
 }
-public static class DepartmentSnapshotExtensions
+
+// Создатель: отдел сам делает снимок и сам из него восстанавливается.
+public partial class Department
 {
-    public static DepartmentSnapshot CreateSnapshot(this Department department)
+    // Содержимое видно только внутри Department, потому что класс вложенный и private.
+    private sealed class SalarySnapshot : DepartmentSnapshot
     {
-        ArgumentNullException.ThrowIfNull(department);
-        return new DepartmentSnapshot(department.OfType<SalariedEmployee>().Select(e => new EmployeeSalaryState(e.Id, e.Salary)).ToArray());
+        public Department Owner { get; }
+        public (int EmployeeId, double Salary)[] Salaries { get; }
+
+        public SalarySnapshot(Department owner, (int EmployeeId, double Salary)[] salaries)
+        {
+            Owner = owner;
+            Salaries = salaries;
+        }
     }
-    public static void RestoreSnapshot(this Department department, DepartmentSnapshot snapshot)
+
+    public DepartmentSnapshot CreateSnapshot() =>
+        new SalarySnapshot(this, this.OfType<SalariedEmployee>().Select(e => (e.Id, e.Salary)).ToArray());
+
+    public void RestoreSnapshot(DepartmentSnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(department);
         ArgumentNullException.ThrowIfNull(snapshot);
-        var current = department.OfType<SalariedEmployee>().ToDictionary(e => e.Id);
-        foreach (var state in snapshot.Employees)
-            if (current.TryGetValue(state.EmployeeId, out var employee)) employee.RestoreSalary(state.Salary);
+        if (snapshot is not SalarySnapshot state || state.Owner != this)
+            throw new ArgumentException("Снимок сделан другим отделом", nameof(snapshot));
+
+        var current = this.OfType<SalariedEmployee>().ToDictionary(e => e.Id);
+        foreach (var (id, salary) in state.Salaries)
+            if (current.TryGetValue(id, out var employee) && employee.Salary != salary)
+                employee.RestoreSalary(salary);
     }
 }
+
 public sealed class PayrollRevisionHistory
 {
     private readonly Stack<DepartmentSnapshot> _snapshots = new();
@@ -28,7 +44,9 @@ public sealed class PayrollRevisionHistory
     public bool Rollback(Department department)
     {
         if (_snapshots.Count == 0) return false;
-        department.RestoreSnapshot(_snapshots.Pop());
+        // Сначала восстановление, потом извлечение: при ошибке снимок не теряется.
+        department.RestoreSnapshot(_snapshots.Peek());
+        _snapshots.Pop();
         return true;
     }
 }
