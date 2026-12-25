@@ -1,1 +1,4 @@
-<Solution><Project Path="src/OOP_7.App.csproj" /><Project Path="tests/OOP_7.Tests.csproj" /></Solution>
+<Solution>
+  <Project Path="src/OOP_7.App.csproj" />
+  <Project Path="tests/OOP_7.Tests.csproj" />
+</Solution>

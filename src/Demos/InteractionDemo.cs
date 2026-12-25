@@ -37,7 +37,7 @@ static class InteractionDemo
         Console.WriteLine($"Бухгалтерия получила уведомлений: {accounting.Notifications.Count}");
 
 
-        PrintHeader("2. Посредник: форма найма");
+        PrintHeader("\n2. Посредник: форма найма");
         var ranges = new Dictionary<string, SalaryRange> { ["Инженер"] = new(30000, 100000) };
         var form = new HiringFormMediator(department, ranges, data =>
             new SalariedEmployee("Сидоров Сидор Сидорович", new Position(data.Position), middle, office,
@@ -59,7 +59,7 @@ static class InteractionDemo
         Console.WriteLine($"Статус нового сотрудника: {department.Last().State.Name}");
 
 
-        PrintHeader("3. Цепочка обязанностей: согласование приказа");
+        PrintHeader("\n3. Цепочка обязанностей: согласование приказа");
         var pipeline = ApprovalPipeline.CreateDefault();
         var outsider = Create("Орлов Олег Олегович", 45000);
         PrintApproval(pipeline, "Сотрудник из другого отдела", new(department, outsider, 50000, 200000, 100000));
@@ -70,7 +70,7 @@ static class InteractionDemo
         Console.WriteLine($"Согласование не меняет оклад: {ivanov.Salary:0.00}");
 
 
-        PrintHeader("4. Хранитель: пересмотр окладов с откатом");
+        PrintHeader("\n4. Хранитель: пересмотр окладов с откатом");
         var history = new PayrollRevisionHistory();
         var manager = new PayrollRevisionManager(department, history);
         PrintPayroll("До пересмотра", department, history);
@@ -86,7 +86,7 @@ static class InteractionDemo
         Console.WriteLine($"Уведомлений бухгалтерии за отменённый пересмотр: {accounting.Notifications.Count - before}");
 
 
-        PrintHeader("5. Представление: отчёт по отделу");
+        PrintHeader("\n5. Представление: отчёт по отделу");
         foreach (var row in report.Rows)
             Console.WriteLine($"[{row.EmployeeId}] {row.FullName}, {row.Position}, {row.Grade}, {row.Payment:0.00}");
 
@@ -95,7 +95,6 @@ static class InteractionDemo
         ivanov.RaiseSalary(5);
         Console.WriteLine($"После Dispose отчёт не обновляется: {report.RefreshCount == refreshCount}");
 
-        // Кто подписался, тот и отписывается.
         department.EmployeeChanged -= journal.Handle;
         department.EmployeeChanged -= recalculation.Handle;
         accounting.Dispose();
@@ -104,7 +103,7 @@ static class InteractionDemo
         Console.WriteLine($"После отписки от шины бухгалтерия не получает уведомлений: {accounting.Notifications.Count == received}");
     }
 
-    private static void PrintHeader(string title) => Console.WriteLine($"\u001b[32m\n{title}\u001b[0m");
+    private static void PrintHeader(string title) => Console.WriteLine($"\u001b[32m{title}\u001b[0m");
 
     private static void PrintButton(string stage, HiringFormMediator form) =>
         Console.WriteLine($"{stage}: кнопка {(form.SubmitButton.IsEnabled ? "доступна" : "недоступна")}");

@@ -15,7 +15,6 @@ public class SalariedEmployee : Employee
 
     public double Salary => _salary;
 
-    // Выплата, какой она будет при другом окладе: с той же премией и статусом.
     internal double PaymentForSalary(double salary, IBonusPolicy? departmentPolicy) =>
         PaymentFromBase(salary, departmentPolicy);
 
