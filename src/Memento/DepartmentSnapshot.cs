@@ -1,13 +1,10 @@
-// Хранитель: снаружи это пустой тип, прочитать или изменить содержимое нечем.
 public abstract class DepartmentSnapshot
 {
     private protected DepartmentSnapshot() { }
 }
 
-// Создатель: отдел сам делает снимок и сам из него восстанавливается.
 public partial class Department
 {
-    // Содержимое видно только внутри Department, потому что класс вложенный и private.
     private sealed class SalarySnapshot : DepartmentSnapshot
     {
         public Department Owner { get; }
@@ -44,7 +41,6 @@ public sealed class PayrollRevisionHistory
     public bool Rollback(Department department)
     {
         if (_snapshots.Count == 0) return false;
-        // Сначала восстановление, потом извлечение: при ошибке снимок не теряется.
         department.RestoreSnapshot(_snapshots.Peek());
         _snapshots.Pop();
         return true;
